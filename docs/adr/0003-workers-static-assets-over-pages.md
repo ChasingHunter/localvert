@@ -19,12 +19,12 @@ later, at a worse time.
 **We need R2 in the same deploy unit.** Static assets on both Pages and Workers
 have a **25 MiB per-file limit**. Several engines exceed it:
 
-| Engine | Size | Placement |
-|---|---|---|
-| Most jSquash codecs, canvas, pdf-lib | < 5 MB | static |
-| `@ffmpeg/core-mt` | ~32 MB | **too large** |
-| LibreOffice wasm | ~80 MB | **too large** |
-| Large tesseract traineddata | 10–40 MB | varies |
+| Engine                               | Size     | Placement     |
+| ------------------------------------ | -------- | ------------- |
+| Most jSquash codecs, canvas, pdf-lib | < 5 MB   | static        |
+| `@ffmpeg/core-mt`                    | ~32 MB   | **too large** |
+| LibreOffice wasm                     | ~80 MB   | **too large** |
+| Large tesseract traineddata          | 10–40 MB | varies        |
 
 Those oversized engines must be served from R2. And they must be served from
 **the same origin**, because `connect-src 'self'` (ADR-0001) forbids fetching
@@ -66,17 +66,17 @@ forever.
 
 **Free-tier arithmetic** (a stated constraint, so it is recorded):
 
-| Quota | Limit | Our usage |
-|---|---|---|
-| Static asset requests and bandwidth | unlimited, free | the whole app |
-| Worker requests | 100k/day | only `/engines/xl/*` first fetches |
-| Worker CPU | 10 ms/invocation | R2 streaming is I/O, not CPU |
-| R2 storage / egress | 10 GB / zero egress | engines total < 200 MB |
-| Worker script size | 3 MiB | ours is ~40 lines |
-| Files per deploy | 20,000 | well under |
+| Quota                               | Limit               | Our usage                          |
+| ----------------------------------- | ------------------- | ---------------------------------- |
+| Static asset requests and bandwidth | unlimited, free     | the whole app                      |
+| Worker requests                     | 100k/day            | only `/engines/xl/*` first fetches |
+| Worker CPU                          | 10 ms/invocation    | R2 streaming is I/O, not CPU       |
+| R2 storage / egress                 | 10 GB / zero egress | engines total < 200 MB             |
+| Worker script size                  | 3 MiB               | ours is ~40 lines                  |
+| Files per deploy                    | 20,000              | well under                         |
 
 An xl engine is 2–3 files, so 100k Worker requests/day covers roughly 30–50k
-*first-time* users of an exotic format per day. Repeat users are served by the
+_first-time_ users of an exotic format per day. Repeat users are served by the
 service worker and never touch the Worker. If the quota is ever exceeded, only
 xl-engine downloads fail — the core app, and every engine ≤20 MiB, keep working
 because they are static assets. The paid tier ($5/mo, 10M requests) is the

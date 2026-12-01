@@ -13,7 +13,7 @@ checklist of the same process.
 
 ## The idea
 
-A conversion is **data, not code**. You describe *what* the conversion is; the
+A conversion is **data, not code**. You describe _what_ the conversion is; the
 build derives everything else. In the common case, adding a tool means adding
 one file and running one command.
 
@@ -98,9 +98,7 @@ export default defineTool({
   }),
   defaults: { keepMetadata: false },
 
-  pipeline: [
-    { op: "transcode", candidates: [{ engine: "canvas" }] },
-  ],
+  pipeline: [{ op: "transcode", candidates: [{ engine: "canvas" }] }],
 
   batch: true,
 });
@@ -108,16 +106,16 @@ export default defineTool({
 
 Field by field:
 
-| Field | Notes |
-|---|---|
-| `slug` | Unique; **is** the URL, and **must equal the tool file's own basename** — `src/tools/image/jpg-to-png.ts` must declare `slug: "jpg-to-png"`. `src/tools/registry.test.ts` enforces this; `pnpm gen`'s per-tool `TOOL_LOADERS` map (see step 6) is keyed by filename and would silently point at the wrong module otherwise. `<source>-to-<target>` for conversions, a verb for operations (`compress-image`, `merge-pdf`). Changing it later breaks links and SEO. |
-| `category` | One of image, video, audio, pdf, document, archive. Drives grouping and per-category concurrency. |
-| `title`, `description` | Public page copy and search results. Write for a person who typed "jpg to png" into a search engine, not for a developer reading the repo. |
-| `accepts` / `produces` | `FormatId`s from the format table. |
-| `options` | zod v4. `.meta({label, control, unit})` is what renders the form — no label, no control. |
-| `defaults` | Must satisfy `options`. These are what runs when the user touches nothing, so pick the choice most people want. |
-| `pipeline` | Ordered ops; each op lists engine candidates in preference order. |
-| `batch` | Whether multiple files at once make sense. `true` routes output to the streaming ZIP sink. |
+| Field                  | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `slug`                 | Unique; **is** the URL, and **must equal the tool file's own basename** — `src/tools/image/jpg-to-png.ts` must declare `slug: "jpg-to-png"`. `src/tools/registry.test.ts` enforces this; `pnpm gen`'s per-tool `TOOL_LOADERS` map (see step 6) is keyed by filename and would silently point at the wrong module otherwise. `<source>-to-<target>` for conversions, a verb for operations (`compress-image`, `merge-pdf`). Changing it later breaks links and SEO. |
+| `category`             | One of image, video, audio, pdf, document, archive. Drives grouping and per-category concurrency.                                                                                                                                                                                                                                                                                                                                                                  |
+| `title`, `description` | Public page copy and search results. Write for a person who typed "jpg to png" into a search engine, not for a developer reading the repo.                                                                                                                                                                                                                                                                                                                         |
+| `accepts` / `produces` | `FormatId`s from the format table.                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `options`              | zod v4. `.meta({label, control, unit})` is what renders the form — no label, no control.                                                                                                                                                                                                                                                                                                                                                                           |
+| `defaults`             | Must satisfy `options`. These are what runs when the user touches nothing, so pick the choice most people want.                                                                                                                                                                                                                                                                                                                                                    |
+| `pipeline`             | Ordered ops; each op lists engine candidates in preference order.                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `batch`                | Whether multiple files at once make sense. `true` routes output to the streaming ZIP sink.                                                                                                                                                                                                                                                                                                                                                                         |
 
 **Defaults carry product decisions.** `keepMetadata: false` strips EXIF —
 including GPS coordinates — unless asked otherwise. That is a privacy stance
@@ -172,7 +170,11 @@ export default defineTool({
   produces: "jpg",
 
   options: z.object({
-    quality: z.number().min(0).max(1).meta({ label: "Quality", control: "slider" }),
+    quality: z
+      .number()
+      .min(0)
+      .max(1)
+      .meta({ label: "Quality", control: "slider" }),
   }),
   defaults: { quality: 0.92 },
 

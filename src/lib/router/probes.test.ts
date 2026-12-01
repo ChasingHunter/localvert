@@ -35,12 +35,12 @@ describe("probeCapabilities", () => {
   it("reports everything true for a fully capable, isolated scope", () => {
     const g = fakeGlobal({
       crossOriginIsolated: true,
-      SharedArrayBuffer: function FakeSharedArrayBuffer() {},
-      OffscreenCanvas: function FakeOffscreenCanvas() {},
-      VideoDecoder: function FakeVideoDecoder() {},
-      VideoEncoder: function FakeVideoEncoder() {},
-      AudioDecoder: function FakeAudioDecoder() {},
-      AudioEncoder: function FakeAudioEncoder() {},
+      SharedArrayBuffer: class FakeSharedArrayBuffer {},
+      OffscreenCanvas: class FakeOffscreenCanvas {},
+      VideoDecoder: class FakeVideoDecoder {},
+      VideoEncoder: class FakeVideoEncoder {},
+      AudioDecoder: class FakeAudioDecoder {},
+      AudioEncoder: class FakeAudioEncoder {},
       showSaveFilePicker: function fakeShowSaveFilePicker() {},
       navigator: {
         hardwareConcurrency: 16,
@@ -68,7 +68,7 @@ describe("probeCapabilities", () => {
   it("reports sharedArrayBuffer false when not cross-origin isolated, even if the constructor exists", () => {
     const g = fakeGlobal({
       crossOriginIsolated: false,
-      SharedArrayBuffer: function FakeSharedArrayBuffer() {},
+      SharedArrayBuffer: class FakeSharedArrayBuffer {},
     });
     expect(probeCapabilities(g).sharedArrayBuffer).toBe(false);
   });

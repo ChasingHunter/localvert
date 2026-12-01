@@ -43,7 +43,7 @@ different things:
    to come before any `<script>` tag, including the inlined one it's
    allow-listing.
 
-When a page ships both layers, the browser enforces the *intersection* of
+When a page ships both layers, the browser enforces the _intersection_ of
 every `script-src` it sees, per the CSP spec's multiple-policy behavior. The
 header's `script-src` includes `'unsafe-inline'`; the meta's does not. The
 header layer alone permits inline execution — it is the meta layer, with its

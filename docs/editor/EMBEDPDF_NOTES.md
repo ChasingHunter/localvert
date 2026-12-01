@@ -6,7 +6,8 @@ the working setup; the rest of this file is E0's original writeup, left
 intact because the API notes and redaction proof are still exactly right.
 
 ## E0 (original spike): NO-GO within this timebox — one unresolved runtime blocker.
-Everything about EmbedPDF v2's *design* checks out (self-hosted wasm, PDFium
+
+Everything about EmbedPDF v2's _design_ checks out (self-hosted wasm, PDFium
 running only in a worker by construction, true content-level redaction, a
 clean build). But the one live, in-browser, real-worker run that was
 attempted hung indefinitely with no error surfaced, and the 60-minute
@@ -31,6 +32,7 @@ of this spike per the NO-GO path:
   `@embedpdf/plugin-selection`, `@embedpdf/react-pdf-viewer`
 
 Explicitly NOT installed:
+
 - `@embedpdf/plugin-form` — ships with no license field (per ADR-0009), so it
   is unusable regardless of what it does. Forms stay out of scope; do them
   with pdf-lib/PDFium's own form API instead, as the ADR already says.
@@ -72,7 +74,7 @@ const engine = createPdfiumEngine(wasmUrl, {
 `createPdfiumEngine` (package `@embedpdf/engines`, subpath export
 `./pdfium-worker-engine`, source `dist/lib/pdfium/web/worker-engine.js`)
 **creates its own Web Worker internally** — you never write a worker file
-yourself. Confirmed by reading the built source: the worker's *entire*
+yourself. Confirmed by reading the built source: the worker's _entire_
 program (the Emscripten/PDFium glue included) ships as one big JS string
 literal, instantiated via
 `new Worker(URL.createObjectURL(new Blob([<program string>], { type:
@@ -84,7 +86,7 @@ literal, instantiated via
   — nothing in the app's module graph statically imports `@embedpdf/pdfium`
   itself (confirmed by grepping the built `worker-engine.js`: its only
   imports are internal `@embedpdf/engines` chunks and `@embedpdf/models`).
-  `@embedpdf/pdfium`'s own `index.browser.js` (the one file that *does*
+  `@embedpdf/pdfium`'s own `index.browser.js` (the one file that _does_
   contain a bundler-sensitive `new URL('pdfium.wasm', import.meta.url)`
   default-location fallback) is never reached by static analysis in this
   setup — it isn't imported anywhere in the app's graph, only embedded as
@@ -139,7 +141,9 @@ skill calls out.
 Two-step, both on the plain `PdfEngine`, no plugin needed:
 
 ```ts
-await engine.redactTextInRects(doc, page, [rect], { drawBlackBoxes: true }).toPromise();
+await engine
+  .redactTextInRects(doc, page, [rect], { drawBlackBoxes: true })
+  .toPromise();
 await engine.applyAllRedactions(doc, page).toPromise();
 // or, for one specific annotation: engine.applyRedaction(doc, page, annotation)
 ```
@@ -147,7 +151,7 @@ await engine.applyAllRedactions(doc, page).toPromise();
 Verified with a Node script using `@embedpdf/pdfium`'s `init()` +
 `PdfiumNative` + `PdfEngine` **directly** — i.e. the same low-level classes
 `createPdfiumEngine`'s worker uses internally, but run directly in Node,
-*not* through `createPdfiumEngine`'s own worker-spawning path — against a
+_not_ through `createPdfiumEngine`'s own worker-spawning path — against a
 fixture built with `@cantoo/pdf-lib` containing the text "SECRET-4711":
 
 - `engine.getPageTextRects(doc, page)` located the exact rect containing
@@ -167,7 +171,7 @@ fixture built with `@cantoo/pdf-lib` containing the text "SECRET-4711":
 `applyAllRedactions` returned `false` in this run (`redactTextInRects`
 appears to remove the content directly, rather than only staging a
 `REDACT` markup annotation for `applyAllRedactions`/`applyRedaction` to
-commit later) — the boolean likely means "no *pending* redaction markup
+commit later) — the boolean likely means "no _pending_ redaction markup
 annotations found", not failure; the text was already gone by that point.
 **Open question for whoever picks this up next**: confirm from EmbedPDF's
 own source whether `redactTextInRects` unconditionally removes content
@@ -175,7 +179,7 @@ immediately, or does so because `drawBlackBoxes: true` also triggers
 immediate removal as a side effect — matters if a redaction UI wants a
 "mark several regions, review, then apply once" flow.
 
-**Caveat that matters**: this redaction proof used the *direct*, non-worker
+**Caveat that matters**: this redaction proof used the _direct_, non-worker
 code path (`PdfiumNative`/`PdfEngine` with `init({ wasmBinary })`), not
 `createPdfiumEngine`'s worker-spawning path that the live browser run got
 stuck in (see below). The underlying PDFium redaction behaviour is proven;
@@ -214,6 +218,7 @@ with `pnpm build` and served through the real Cloudflare Worker
 --local`), driven by a throwaway Playwright script.
 
 **Sequence observed, every run, deterministic:**
+
 1. Fixture built client-side (pdf-lib). Logged.
 2. `createPdfiumEngine(wasmUrl, { fontFallback: null })` called. Logged.
 3. Two `blob:` Workers are created (visible via Playwright's
@@ -235,7 +240,7 @@ above**: `public/_headers`' header-layer CSP has an explicit `worker-src
 'self' blob:'` (see ADR-0006), but the **per-page meta CSP that
 `scripts/csp-inline-hashes.ts` injects only ever sets `script-src`, never
 `worker-src`**. Per the CSP spec, an absent `worker-src` on one policy
-falls back to that *same* policy's `script-src` — and the meta layer's
+falls back to that _same_ policy's `script-src` — and the meta layer's
 `script-src` is hash-strict with no `'blob:'` source. Two CSP policies
 intersect, so the meta layer's fallback silently vetoes the blob worker the
 header layer explicitly allows, and a real `securitypolicyviolation`
@@ -246,7 +251,7 @@ intent) made the CSP violation disappear on the next run — **confirmed**,
 zero `securitypolicyviolation` events and zero cross-origin requests after
 that one-line patch. This is a **pre-existing gap in
 `scripts/csp-inline-hashes.ts`**, not specific to EmbedPDF — it would block
-*any* engine that creates a `blob:` Worker (none currently do; PDFium via
+_any_ engine that creates a `blob:` Worker (none currently do; PDFium via
 EmbedPDF would be the first). The fix is narrow: have
 `injectMetaCsp()` also emit `worker-src 'self' blob:'` in the meta tag it
 generates. **This fix was validated by hand-patching the built output, not
@@ -259,6 +264,7 @@ Even with that CSP gap patched, the worker never got further than "created,
 script loaded" — the actual blocker above (silently stuck before even
 requesting the wasm) is still unexplained. Debugging avenues not yet tried
 that seem most promising if this is picked back up:
+
 - Attach the CDP `Runtime` domain to the specific worker `sessionId` via a
   dedicated `context.newCDPSession(worker)` per Worker object (this spike's
   attempt reused a single page-level session with `Target.setAutoAttach`,
@@ -290,7 +296,7 @@ that seem most promising if this is picked back up:
    completed initialization, so "runs in a worker" is true but "and that
    worker successfully does anything" is unproven live.
 3. **CSP clean — one real bug found and its fix validated by hand-patching
-   the built output** (see "The blocker" above); the *fix* is not yet
+   the built output** (see "The blocker" above); the _fix_ is not yet
    committed anywhere (out of this spike's scope). With that fix applied,
    zero CSP violations and zero cross-origin requests were observed for
    as much of the flow as executed (steps 1-3 above) before it hung.
@@ -364,7 +370,7 @@ name, at different subpaths, that behave completely differently:
 - `@embedpdf/engines/pdfium-worker-engine` — spawns its **own** internal
   `blob:` Worker (the big embedded-program-as-a-string trick E0 documented).
   This is the one E0 tried, and it never got past "worker created, script
-  loaded" — likely something about *that specific* worker bootstrapping
+  loaded" — likely something about _that specific_ worker bootstrapping
   (its own message-based `wasmInit` handshake), never fully diagnosed
   because E0b took the other path instead once it was found. Not recommended
   now that a working alternative exists.
@@ -372,7 +378,7 @@ name, at different subpaths, that behave completely differently:
   it from**, with no worker of its own. E0 only ever called this one from
   Node (bypassing browser worker semantics entirely) or, in its aborted
   in-browser attempt, would have run it on the main thread — never inside a
-  worker WE control. E0b's fix: call it *from inside our own worker file*
+  worker WE control. E0b's fix: call it _from inside our own worker file_
   instead. Nothing about the function cares who's calling it.
 
 **The generic proxy that makes this work, on both sides:**
@@ -381,7 +387,7 @@ name, at different subpaths, that behave completely differently:
   not tied to any specific engine or worker-spawning mechanism. Construct it,
   assign any `PdfEngine` instance to its `.engine` field, call `.ready()`; it
   wires up `self.onmessage`/`postMessage` handling on whatever global scope
-  it's constructed in. It doesn't create the worker itself — it just *is* the
+  it's constructed in. It doesn't create the worker itself — it just _is_ the
   worker-side half of the protocol.
 - `@embedpdf/engines`'s `./worker` subpath exports `WebWorkerEngine` — the
   main-thread half: a generic `PdfEngine` implementation that proxies every
@@ -391,7 +397,7 @@ name, at different subpaths, that behave completely differently:
   that worker was spawned.
 
 So the working wiring is: **our own worker, our own wasm fetch, EmbedPDF's
-`EngineRunner` + the *direct* `createPdfiumEngine` inside it, EmbedPDF's
+`EngineRunner` + the _direct_ `createPdfiumEngine` inside it, EmbedPDF's
 `WebWorkerEngine` wrapping our worker on the main thread.** No EmbedPDF-spawned
 worker anywhere; invariant 2 holds because PDFium runs in `pdfium.worker.ts`,
 never on the main thread.
@@ -409,12 +415,12 @@ new WebWorkerEngine(worker)                 (postMessage/self.onmessage,
 ```
 
 **Second real finding, not in E0's Node script because it never ran inside a
-worker: the *direct* engine's image conversion needs `document`.**
+worker: the _direct_ engine's image conversion needs `document`.**
 `pdfium-direct-engine`'s `imageConverter` is hardcoded (read straight out of
 its bundle, `direct-engine-C8xTbxym.js`) to `browserImageDataToBlobConverter`,
 which does `document.createElement("canvas")` unconditionally — there is no
 worker-pool option on this function at all (that option only exists on the
-*other* `createPdfiumEngine`, the one that spawns its own worker). Inside a
+_other_ `createPdfiumEngine`, the one that spawns its own worker). Inside a
 Worker, `document` does not exist, so **every `Blob`-producing method**
 (`renderPage`, `renderThumbnail`, `renderPageAnnotation`, …) rejects with
 `ImageConverterError: document is not available`. `renderPageRaw` /
@@ -523,9 +529,9 @@ gained `src/lib/editor/**/*.worker.ts` in its `include`. The four
 - Get `pdfium.wasm` under real asset management (`sync-engines`-driven or a
   hand-rolled equivalent), not a hand-copied file.
 - Everything else E0 already left open (font-fallback story, `@embedpdf/core`
-  + `plugin-*` vs. bare-`PdfEngine` UI decision, the
-  `applyAllRedactions`-returns-`false` semantics) is unchanged by E0b and
-  still open.
+  - `plugin-*` vs. bare-`PdfEngine` UI decision, the
+    `applyAllRedactions`-returns-`false` semantics) is unchanged by E0b and
+    still open.
 
 ## E1b Unit 1 findings (2026-09-26): the core-bundle leak, and a real Turbopack limitation
 
@@ -564,7 +570,7 @@ regardless of how it was wired:
   constant and zero `@embedpdf` involvement.
 - Only once EVERY statically-present `import()` targeting `@embedpdf`-heavy
   modules was removed (confirmed via `pdf-editor.ts`'s own `app:` field,
-  which is a *second*, independent reachability path to the same component)
+  which is a _second_, independent reachability path to the same component)
   did the leaked chunk stop existing.
 
 Conclusion, evidenced but not root-caused: in this Next 16 + Turbopack +
@@ -585,7 +591,7 @@ never a Turbopack chunk-splitting quirk, and `app-tool.tsx`'s module-scope
 `next/dynamic()` const didn't fix it — it only got the page-observed number
 under budget by coincidence, on the same build where the real cause still
 existed. The actual root cause: `src/tools/pdf/pdf-editor.ts` (a tool
-*definition*, imported by every server component through the
+_definition_, imported by every server component through the
 `src/tools/index.ts` barrel — home, category and tool pages all read it for
 their static listings) contained `app: () =>
 import("@/components/editor/pdf-editor-app")...`. A server component that
@@ -654,7 +660,7 @@ these failed silently — no error, no rejection — and each cost a debugging r
     listener only after fetching + initialising wasm; await `engine.readyTask` before opening.
 11. **`<EmbedPDF>` remounts its whole subtree when plugins become ready** (it wraps children in
     `<AutoMount>`, a different element type). A file input inside it can lose a file set at that
-    moment, along with any ref-held queue. Keep the Dropzone and the chosen file *above*
+    moment, along with any ref-held queue. Keep the Dropzone and the chosen file _above_
     `<EmbedPDF>` and let the inner shell open it once `pluginsReady && engineReady`.
 
 Also: `next dev` can't load the PDFium worker (Turbopack's dev worker chunking breaks the

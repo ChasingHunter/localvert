@@ -22,11 +22,15 @@ transform (resize, rotate, crop), then encode.
 
 ## Decision
 
-Image tools run a multi-step pipeline, **decode → transform* → encode**,
+Image tools run a multi-step pipeline, _*decode → transform* → encode_*,
 executed inside **one worker**. Steps pass a raster intermediate in memory:
 
 ```ts
-interface RasterImage { width: number; height: number; data: Uint8ClampedArray } // RGBA, 8-bit
+interface RasterImage {
+  width: number;
+  height: number;
+  data: Uint8ClampedArray;
+} // RGBA, 8-bit
 ```
 
 - New operations `decode`, `encode`, `resize`, `rotate`, `crop`. An engine

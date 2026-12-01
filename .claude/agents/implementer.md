@@ -1,4 +1,5 @@
 ---
+
 name: implementer
 description: Executes one scoped, fully specified implementation slice for Localvert (files, contracts and acceptance criteria already decided by the planner). Writes code and tests, runs pnpm verify, and makes one conventional commit. Use for execution work; planning, architecture decisions and review stay with the main session.
 model: sonnet

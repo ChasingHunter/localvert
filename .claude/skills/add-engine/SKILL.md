@@ -1,4 +1,5 @@
 ---
+
 name: add-engine
 description: Integrate a new WebAssembly conversion engine into Localvert (license review, adapter, worker wiring, asset placement, size budget). Use when a conversion needs a codec or library the project does not have yet.
 ---
@@ -15,8 +16,8 @@ wrapper around a GPL binary is a GPL dependency).
 
 - **Permissive (MIT/BSD/Apache-2.0)** — fine, proceed.
 - **LGPL / MPL** — fine as an unmodified, separately-fetched artifact. Record it.
-- **GPL / AGPL** — proceed only if it can be a *lazily fetched, unmodified,
-  arm's-length* artifact, and only if there is no viable permissive
+- **GPL / AGPL** — proceed only if it can be a _lazily fetched, unmodified,
+  arm's-length_ artifact, and only if there is no viable permissive
   alternative. Read `docs/adr/0002-mit-license-gpl-isolation.md` first and
   follow the isolation rules there exactly.
 - **Non-OSI / unclear / source-available** — **stop and ask the user.**
@@ -114,6 +115,7 @@ engine from a third-party CDN.
 from the commits adding tools that use it.
 
 ## Emscripten / wasm-bindgen glue — do not bundle self-referencing loaders
+
 If the engine's JS glue contains `new Worker(new URL(<its own file>, import.meta.url))`
 (Emscripten pthreads builds do — libraw-wasm did, ffmpeg core-mt will), **never import it
 statically**: Turbopack follows the self-reference and `next build` hangs forever. Ship the glue
