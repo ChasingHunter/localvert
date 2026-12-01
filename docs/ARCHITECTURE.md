@@ -52,14 +52,18 @@ encodes, or zips. Everything expensive happens behind the line.
 ```ts
 // src/tools/image/jpg-to-png.ts
 export default defineTool({
-  slug: "jpg-to-png",        // unique — this IS the route /tools/jpg-to-png
+  slug: "jpg-to-png", // unique — this IS the route /tools/jpg-to-png
   category: "image",
   title: "JPG to PNG",
-  description: "...",        // SEO copy and page heading
+  description: "...", // SEO copy and page heading
   accepts: ["jpg"],
   produces: "png",
-  options: z.object({ /* ... */ }),  // zod v4; .meta() drives the form
-  defaults: { /* ... */ },
+  options: z.object({
+    /* ... */
+  }), // zod v4; .meta() drives the form
+  defaults: {
+    /* ... */
+  },
   pipeline: [{ op: "transcode", candidates: [{ engine: "canvas" }] }],
   batch: true,
 });
@@ -67,13 +71,13 @@ export default defineTool({
 
 From that single file, `pnpm gen` derives:
 
-| Derived thing | From |
-|---|---|
-| The route `/tools/jpg-to-png` | `generateStaticParams` over the registry |
-| The options form | zod schema + `.meta({label, control, unit})`, projected to plain data at build time |
-| Category and index pages | grouping over `category` |
-| SEO metadata | `title` / `description` |
-| Engine preloads and SW cache list | `pipeline` → `manifest.ts` |
+| Derived thing                     | From                                                                                |
+| --------------------------------- | ----------------------------------------------------------------------------------- |
+| The route `/tools/jpg-to-png`     | `generateStaticParams` over the registry                                            |
+| The options form                  | zod schema + `.meta({label, control, unit})`, projected to plain data at build time |
+| Category and index pages          | grouping over `category`                                                            |
+| SEO metadata                      | `title` / `description`                                                             |
+| Engine preloads and SW cache list | `pipeline` → `manifest.ts`                                                          |
 
 **This is the point.** Adding a conversion is one data file plus `pnpm gen` —
 no route, no form, no test harness to hand-write. The
@@ -142,7 +146,7 @@ mediabunny, ffmpeg.wasm, pdf-lib, tesseract. Each sits behind one adapter:
 ```ts
 interface EngineAdapter {
   id: EngineId;
-  version: string;                 // must match the asset path segment
+  version: string; // must match the asset path segment
   supports(op: Operation, input: StepFormat, output: StepFormat): boolean;
   load(ctx: EngineLoadContext): Promise<EngineInstance>;
 }
@@ -182,7 +186,7 @@ compile error rather than a runtime surprise. See
 `src/lib/router/` probes what the browser can actually do — WebCodecs,
 `SharedArrayBuffer`, `crossOriginIsolated`, `OffscreenCanvas`, OPFS — and walks
 the tool's `pipeline` candidates in order, taking the first whose `when(probe)`
-passes. A tool declares *preference*; the router resolves *capability*. Same
+passes. A tool declares _preference_; the router resolves _capability_. Same
 tool definition, different engine on different browsers, no branching in the
 tool file.
 
@@ -273,7 +277,7 @@ gap the header leaves open. See
 Break one of these and the product is a different product.
 
 1. **No network I/O with user file data, ever.** `connect-src 'self'` in
-   `public/_headers` means the page *physically cannot* upload a file. This is
+   `public/_headers` means the page _physically cannot_ upload a file. This is
    the whole value proposition — a claim anyone can verify in devtools. Never
    widen it.
 2. **No decode, encode, or zip on the main thread.** The main thread does DOM
@@ -290,18 +294,18 @@ Break one of these and the product is a different product.
 
 ## Where things live
 
-| Path | What |
-|---|---|
-| `src/tools/**` | The registry. Data files, one per conversion. |
-| `src/lib/registry/` | `ToolDefinition`, categories, format table with magic bytes |
-| `src/lib/engines/**` | Engine adapters. Dynamic-imported from workers only. |
-| `src/lib/jobs/` | Job engine, queue, progress, store |
-| `src/lib/workers/` | Worker pool, Comlink RPC |
-| `src/lib/router/` | Capability probes, engine selection |
-| `src/lib/sinks/` | Blob, streaming ZIP, File System Access, OPFS |
-| `src/app/` | Routes, all statically generated from the registry |
-| `scripts/` | `gen-registry`, `sync-engines`, `upload-r2`, `check-sizes`, `check-engine-eval` |
-| `infra/` | Cloudflare Worker + `wrangler.jsonc` |
+| Path                 | What                                                                            |
+| -------------------- | ------------------------------------------------------------------------------- |
+| `src/tools/**`       | The registry. Data files, one per conversion.                                   |
+| `src/lib/registry/`  | `ToolDefinition`, categories, format table with magic bytes                     |
+| `src/lib/engines/**` | Engine adapters. Dynamic-imported from workers only.                            |
+| `src/lib/jobs/`      | Job engine, queue, progress, store                                              |
+| `src/lib/workers/`   | Worker pool, Comlink RPC                                                        |
+| `src/lib/router/`    | Capability probes, engine selection                                             |
+| `src/lib/sinks/`     | Blob, streaming ZIP, File System Access, OPFS                                   |
+| `src/app/`           | Routes, all statically generated from the registry                              |
+| `scripts/`           | `gen-registry`, `sync-engines`, `upload-r2`, `check-sizes`, `check-engine-eval` |
+| `infra/`             | Cloudflare Worker + `wrangler.jsonc`                                            |
 
 ## Why it is this way
 

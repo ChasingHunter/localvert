@@ -79,7 +79,7 @@ program) passed it. The file was deleted after confirming this.
 ## Alternatives considered
 
 **Triple-slash `/// <reference lib="webworker" />` at the top of each worker
-file.** Rejected: reference directives add to the *program's* global lib set,
+file.** Rejected: reference directives add to the _program's_ global lib set,
 they don't replace it per-file — in a single `tsc` invocation this still
 merges `WebWorker` and `DOM` project-wide and reintroduces the exact
 conflict, or (depending on ordering) just adds noise without isolating

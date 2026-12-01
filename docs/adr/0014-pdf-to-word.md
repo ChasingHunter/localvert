@@ -85,12 +85,12 @@ title page's few large characters can't outweigh a thousand small body
 characters) — a ratio, not an absolute pt value, so a 9pt-body document's
 14pt headings still promote correctly:
 
-| Ratio  | Level |
-| ------ | ----- |
-| ≥ 1.6x | H1    |
-| ≥ 1.3x | H2    |
-| ≥ 1.15x| H3    |
-| else   | body  |
+| Ratio   | Level |
+| ------- | ----- |
+| ≥ 1.6x  | H1    |
+| ≥ 1.3x  | H2    |
+| ≥ 1.15x | H3    |
+| else    | body  |
 
 Checked by hand against a few worked examples (11pt body: 12pt stays body
 at 1.09x; 12.65pt clears H3 at 1.15x; 14.3pt clears H2 at 1.3x; 17.6pt

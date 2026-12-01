@@ -205,7 +205,7 @@ they typed makes sense.** Concretely:
   gives the estimate nowhere to pause and be seen even if one were computed.
 - The estimate is never claimed as the exact result. Video/audio reuse the
   same planner functions (`video-planner.ts`, `audio-target.ts`) the real
-  encode calls, so the *reachability* and *resolution/bitrate choice* always
+  encode calls, so the _reachability_ and _resolution/bitrate choice_ always
   agree — only a real encode's measured byte count (VBR variance,
   measure-and-retry passes) can differ from the shown target figure. PDF's
   estimate is explicitly a rule of thumb (see `pdf-estimate.ts`'s own doc
@@ -247,7 +247,6 @@ assumed the strongest rung keeps 12% of image bytes, which is true for a
 now assumes 45% and only says "looks reachable" when the likely floor is at
 least 20% under the target; closer than that it says the result might land a
 little over.
-
 
 ## Addendum: compress-pdf failed on real files and barely shrank others (2026-10-07)
 
@@ -323,25 +322,25 @@ not the numbers.
 **Measured** on the synthetic corpus (KB, Chromium; `lossless` is the
 structural pass):
 
-| File | Original | Lossless | Recommended before | Recommended now | Strong now |
-| --- | --- | --- | --- | --- | --- |
-| scan-rgb (300 dpi Flate) | 7950 | 7950 | 59 | 59 | 28 |
-| scan-gray (300 dpi Flate) | 2581 | 2581 | 59 | 59 | 28 |
-| jpeg-icc (ICC ref, array Filter/DecodeParms) | 755 | 755 | 755 | 56 | 19 |
-| flate-icc (ICC array, array Filter) | 3735 | 3735 | 3735 | 65 | 24 |
-| forms-nested (image 2 forms deep, small on a big page) | 756 | 756 | 135 | 30 | 11 |
-| forms-cycle | 3722 | 3722 | 65 | 65 | 24 |
-| smask | 4898 | 4898 | 3789 | 1238 | 1197 |
-| indexed (large, 8-bit) | 1029 | 1029 | threw | 129 | 24 |
-| cmyk (Flate) | 3593 | 3593 | 3593 | 45 | 17 |
-| cmyk-patches (Flate, colour check) | 2659 | 2659 | 2659 | 9 | 3 |
-| cmyk-adobe-jpeg (inverted, `/Decode [1 0 ...]`) | 168 | 168 | 168 | 36 | 11 |
-| indexed-4bit (large) | 542 | 542 | 542 | 51 | 17 |
-| indexed-small (131 KB) | 131 | 131 | 131 | 131 | 131 |
-| unsupported-codecs (JBIG2, CCITT, JPX) | 177 | 177 | 177 | 177 | 177 |
-| shared-image (12 pages) | 758 | 758 | 59 | 59 | 21 |
-| annotation (small on a big page) | 3726 | 3726 | 95 | 27 | 11 |
-| odd-dicts | 6787 | 6787 | threw | 3075 | 3062 |
+| File                                                   | Original | Lossless | Recommended before | Recommended now | Strong now |
+| ------------------------------------------------------ | -------- | -------- | ------------------ | --------------- | ---------- |
+| scan-rgb (300 dpi Flate)                               | 7950     | 7950     | 59                 | 59              | 28         |
+| scan-gray (300 dpi Flate)                              | 2581     | 2581     | 59                 | 59              | 28         |
+| jpeg-icc (ICC ref, array Filter/DecodeParms)           | 755      | 755      | 755                | 56              | 19         |
+| flate-icc (ICC array, array Filter)                    | 3735     | 3735     | 3735               | 65              | 24         |
+| forms-nested (image 2 forms deep, small on a big page) | 756      | 756      | 135                | 30              | 11         |
+| forms-cycle                                            | 3722     | 3722     | 65                 | 65              | 24         |
+| smask                                                  | 4898     | 4898     | 3789               | 1238            | 1197       |
+| indexed (large, 8-bit)                                 | 1029     | 1029     | threw              | 129             | 24         |
+| cmyk (Flate)                                           | 3593     | 3593     | 3593               | 45              | 17         |
+| cmyk-patches (Flate, colour check)                     | 2659     | 2659     | 2659               | 9               | 3          |
+| cmyk-adobe-jpeg (inverted, `/Decode [1 0 ...]`)        | 168      | 168      | 168                | 36              | 11         |
+| indexed-4bit (large)                                   | 542      | 542      | 542                | 51              | 17         |
+| indexed-small (131 KB)                                 | 131      | 131      | 131                | 131             | 131        |
+| unsupported-codecs (JBIG2, CCITT, JPX)                 | 177      | 177      | 177                | 177             | 177        |
+| shared-image (12 pages)                                | 758      | 758      | 59                 | 59              | 21         |
+| annotation (small on a big page)                       | 3726     | 3726     | 95                 | 27              | 11         |
+| odd-dicts                                              | 6787     | 6787     | threw              | 3075            | 3062       |
 
 The synthetic pixels compress far better than a real photo, so read the
 ratios as "touched or not", not as promised savings. The forms and annotation

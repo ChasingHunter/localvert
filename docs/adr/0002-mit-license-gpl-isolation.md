@@ -10,12 +10,12 @@ anyone who forks it or borrows a module.
 
 Some engines we need are not MIT.
 
-| Engine | License | Why we want it |
-|---|---|---|
-| `@ffmpeg/core-mt` | **GPL-2.0+** (via x264) | Fallback only: avi, wmv, flv, GIF output |
-| `heic-to` (libheif) | **LGPL-3.0** | HEIC/HEIF from iPhones — a top-requested conversion |
-| `@bentopdf/libreoffice-wasm` | MPL-2.0 | Office to PDF (Phase 4) |
-| `mediabunny` | MPL-2.0 (file-level copyleft, same shape as `resvg`) | The **primary** video and audio path |
+| Engine                       | License                                              | Why we want it                                      |
+| ---------------------------- | ---------------------------------------------------- | --------------------------------------------------- |
+| `@ffmpeg/core-mt`            | **GPL-2.0+** (via x264)                              | Fallback only: avi, wmv, flv, GIF output            |
+| `heic-to` (libheif)          | **LGPL-3.0**                                         | HEIC/HEIF from iPhones — a top-requested conversion |
+| `@bentopdf/libreoffice-wasm` | MPL-2.0                                              | Office to PDF (Phase 4)                             |
+| `mediabunny`                 | MPL-2.0 (file-level copyleft, same shape as `resvg`) | The **primary** video and audio path                |
 
 MPL and LGPL are straightforward here. GPL is the real question: if the
 deployed site "links" GPL code, a strict reading says the whole site must be
@@ -66,7 +66,7 @@ the "combined work" argument is as weak as we can make it:
 
 **What it costs**
 
-- **The honest caveat:** a strict reader could still argue the *deployed site*
+- **The honest caveat:** a strict reader could still argue the _deployed site_
   — app plus fetched GPL engine, running together in one browser session — is
   a combined work and therefore GPL-encumbered. We think message-passing
   across a worker boundary with a lazily fetched, unmodified binary is the
@@ -80,9 +80,9 @@ the "combined work" argument is as weak as we can make it:
 loses a feature:
 
 - **GIF output** → replace ffmpeg with `gifenc` (MIT) or a similar JS encoder.
-  GIF is the only *common* reason a user reaches ffmpeg today.
+  GIF is the only _common_ reason a user reaches ffmpeg today.
 - **Legacy containers** → build a custom ffmpeg with `--disable-gpl` and
-  without x264, which is LGPL. x264 is only needed for H.264 *encoding*, and
+  without x264, which is LGPL. x264 is only needed for H.264 _encoding_, and
   WebCodecs already encodes H.264 natively. Decoding avi/wmv/flv does not need
   the GPL components.
 

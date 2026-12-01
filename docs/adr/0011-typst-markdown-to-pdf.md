@@ -24,7 +24,7 @@ constraints:
    with no wasm of its own, but its own `compiler.mjs` contains a bare
    `import('@myriaddreamin/typst-ts-web-compiler')` — a static import site a
    bundler resolves at build time regardless of which runtime branch actually
-   executes it (its `getWrapper` option only skips *calling* that import, not
+   executes it (its `getWrapper` option only skips _calling_ that import, not
    the bundler tracing into it). That is the same "self-referencing asset"
    shape `libraw`/`ffmpeg`'s adapters already work around, except for a 28 MB
    wasm file instead of a self-referencing Worker.
@@ -75,12 +75,12 @@ calls, or the engine cannot run under this app's CSP at all.**
 `@myriaddreamin/typst-ts-web-compiler`'s glue (`typst_ts_web_compiler.mjs`)
 imports two host functions the wasm module calls, unconditionally, while
 constructing a fresh `TypstCompilerBuilder` — before this adapter ever calls
-`set_access_model`/`add_raw_font` — to build its own *default* ("dummy")
+`set_access_model`/`add_raw_font` — to build its own _default_ ("dummy")
 AccessModel/Registry implementations, via `new Function(body)`/
 `new Function(args, body)`. `script-src` with no `unsafe-eval` (this repo
 never adds that directive — see CLAUDE.md's invariants) blocks that outright:
 "Evaluating a string as JavaScript violates ... 'unsafe-eval'". Grepping the
-real `_bg.wasm`'s string literals confirms the *only* bodies the wasm module
+real `_bg.wasm`'s string literals confirms the _only_ bodies the wasm module
 ever passes to these two imports are five fixed dummy-method strings — never
 markdown, never anything derived from the file being compiled — so
 `scripts/sync-engines.ts`'s `patchTypstGlue` (applied at sync time via a
@@ -122,7 +122,7 @@ this repo's own root (`vendor/...`) — a small, generically useful extension
 (`/packages/preview/cmarker/0.1.8/lib.typ`), never by the
 `@preview/cmarker:0.1.8` package-spec syntax.** Reading cmarker's own
 vendored `lib.typ` confirms it only ever resolves its own plugin via a
-*relative* import (`plugin("./plugin.wasm")`) — it never itself imports
+_relative_ import (`plugin("./plugin.wasm")`) — it never itself imports
 another `@preview` package — so a plain file-path import in our generated
 `main.typ` satisfies it completely. That means this engine's whole
 "filesystem" is a small in-memory `Map` (`main.typ` + the job's own

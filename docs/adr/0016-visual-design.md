@@ -52,28 +52,28 @@ The rest stays quiet.
 
 ### Tokens (replace the `@theme` block)
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `canvas` | `#F7F6F2` | `#1B1A18` | page background (oat / warm night) |
-| `surface` | `#FFFFFF` | `#24231F` | inputs, panels, popovers |
-| `border` | `#E2DED5` | `#3A3832` | hairlines, input borders |
-| `ink` | `#23211E` | `#EEEBE4` | text |
-| `ink-muted` | `#67625A` | `#A8A298` | secondary text (≥ 4.5:1 on canvas) |
-| `accent` | `#2D6A58` | `#7FC6B0` | links, primary buttons, focus ring |
-| `accent-soft` | `#DDEBE5` | `#23392F` | selected / active backgrounds |
-| `danger` | `#B3362B` | `#F08A7E` | errors |
+| Token         | Light     | Dark      | Use                                |
+| ------------- | --------- | --------- | ---------------------------------- |
+| `canvas`      | `#F7F6F2` | `#1B1A18` | page background (oat / warm night) |
+| `surface`     | `#FFFFFF` | `#24231F` | inputs, panels, popovers           |
+| `border`      | `#E2DED5` | `#3A3832` | hairlines, input borders           |
+| `ink`         | `#23211E` | `#EEEBE4` | text                               |
+| `ink-muted`   | `#67625A` | `#A8A298` | secondary text (≥ 4.5:1 on canvas) |
+| `accent`      | `#2D6A58` | `#7FC6B0` | links, primary buttons, focus ring |
+| `accent-soft` | `#DDEBE5` | `#23392F` | selected / active backgrounds      |
+| `danger`      | `#B3362B` | `#F08A7E` | errors                             |
 
 **Category tints.** Each is a background tint with `ink` text on it; text
 never goes in the tint colour itself.
 
-| Category | Light | Dark |
-|---|---|---|
-| image | `#F7DDD6` | `#4A302B` |
-| video | `#E3DEF6` | `#353050` |
-| audio | `#F4E7BE` | `#4A4128` |
-| pdf | `#D7E6F4` | `#26394B` |
+| Category | Light     | Dark      |
+| -------- | --------- | --------- |
+| image    | `#F7DDD6` | `#4A302B` |
+| video    | `#E3DEF6` | `#353050` |
+| audio    | `#F4E7BE` | `#4A4128` |
+| pdf      | `#D7E6F4` | `#26394B` |
 | document | `#DAEDE0` | `#27402F` |
-| data | `#ECE3D2` | `#403829` |
+| data     | `#ECE3D2` | `#403829` |
 
 The implementer must verify every text/background pair at WCAG AA (4.5:1
 body, 3:1 large text and UI) and nudge the lightness if needed. Don't change

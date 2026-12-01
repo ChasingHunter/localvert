@@ -16,7 +16,7 @@ was even possible. "Compress this" silently meant "degrade this a bit."
 
 Separately, no compress tool guarantees its output is actually smaller. An
 already-optimized PNG, a PDF with no images to shrink, or a WebP near its
-format's own floor can all come back *larger* after a round trip through an
+format's own floor can all come back _larger_ after a round trip through an
 encoder — `compress-pdf`'s existing `runCompress` already guards against this
 per-file, but nothing else does, and nothing tells the user when it happens.
 
@@ -28,14 +28,14 @@ high-quality re-encode indistinguishable at normal viewing, not "smallest
 possible file"). Stronger, visibly-lossy modes and a byte-budget target are
 explicit choices, never the default:
 
-| Tool | `lossless` (default unless noted) | other modes |
-|---|---|---|
-| `compress-png` | oxipng repack, metadata dropped, pixels bit-identical | `smaller` — image-q palette reduction (≤256 colours, optional dither) + oxipng |
-| `compress-jpg` | metadata strip only (`exif` engine, byte-level, no re-encode) | `visually-lossless` (**default** — see below), `strong`, `custom`, `target-size` |
-| `compress-webp` | metadata strip only | same four lossy modes as `compress-jpg` |
-| _(webp lossless, expanded)_ | this is a byte-level strip, deliberately **not** `jsquash-webp`'s own encoder-level `lossless: true` — re-encoding an already-lossy WebP (a photo, the common case) losslessly re-derives every pixel exactly, which produces a *bigger* file than the lossy source, the opposite of what a compress tool promises |
-| `compress-pdf` | pdf-lib re-save with object streams, no image recompression | `balanced`/`strong` — existing per-image JPEG re-encode |
-| `compress-audio` | *(none — see below)* | bitrate select (64/96/128 kbps, default 96) + channel option |
+| Tool                        | `lossless` (default unless noted)                                                                                                                                                                                                                                                                                  | other modes                                                                      |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `compress-png`              | oxipng repack, metadata dropped, pixels bit-identical                                                                                                                                                                                                                                                              | `smaller` — image-q palette reduction (≤256 colours, optional dither) + oxipng   |
+| `compress-jpg`              | metadata strip only (`exif` engine, byte-level, no re-encode)                                                                                                                                                                                                                                                      | `visually-lossless` (**default** — see below), `strong`, `custom`, `target-size` |
+| `compress-webp`             | metadata strip only                                                                                                                                                                                                                                                                                                | same four lossy modes as `compress-jpg`                                          |
+| _(webp lossless, expanded)_ | this is a byte-level strip, deliberately **not** `jsquash-webp`'s own encoder-level `lossless: true` — re-encoding an already-lossy WebP (a photo, the common case) losslessly re-derives every pixel exactly, which produces a _bigger_ file than the lossy source, the opposite of what a compress tool promises |
+| `compress-pdf`              | pdf-lib re-save with object streams, no image recompression                                                                                                                                                                                                                                                        | `balanced`/`strong` — existing per-image JPEG re-encode                          |
+| `compress-audio`            | _(none — see below)_                                                                                                                                                                                                                                                                                               | bitrate select (64/96/128 kbps, default 96) + channel option                     |
 
 **`compress-jpg`/`compress-webp` default to `visually-lossless`, not
 `lossless`.** A JPEG/WebP's lossless mode here is metadata-only — it does not
@@ -121,7 +121,7 @@ fold into a compression-modes slice.
 `neverLarger: true` wired up. Worse, its quality presets (`low`/`medium`/
 `high`) mapped straight to mediabunny's own `Quality` constants
 (`QUALITY_LOW`/`MEDIUM`/`HIGH`), which resolve to either a fixed quantizer
-or a bitrate computed purely from the *output* resolution — with zero
+or a bitrate computed purely from the _output_ resolution — with zero
 awareness of how efficiently the source was already encoded. A 37 MB video
 that had already been compressed by another tool came out of
 `compress-video` as 64 MB: re-encoding at "medium" quality targeted a higher
@@ -171,7 +171,7 @@ looked at the source at all.
 instead of per-adapter.** Rejected: `engine-host.ts` runs every tool's
 pipeline, including plain format conversions (jpg→png) where the output being
 a different size — bigger or smaller — is normal and expected, not a bug to
-guard against. The rule is a property of *compress* tools specifically, so
+guard against. The rule is a property of _compress_ tools specifically, so
 each one's own adapter (which already knows it's being asked to shrink
 something) is where the comparison belongs; `neverLarger` exists so that
 comparison isn't hand-rolled five times.

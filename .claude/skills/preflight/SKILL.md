@@ -1,4 +1,5 @@
 ---
+
 name: preflight
 description: End-of-session gate for Localvert — run the full verify, split work into clean conventional commits, update the roadmap. Use before finishing a work session or when asked to "commit what we have" or "wrap up".
 ---

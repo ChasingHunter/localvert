@@ -1,4 +1,5 @@
 ---
+
 name: add-converter
 description: Add a new file conversion to Localvert — registry entry, tests, docs, and commit. Use when asked to add or support a conversion (e.g. "add heic to jpg", "support webp output", "add an image resize tool").
 ---
@@ -9,7 +10,7 @@ A conversion is **data, not code**. In the common case you add exactly one file
 to `src/tools/<category>/` and run `pnpm gen`; the route, options form,
 category listing and SEO metadata all derive from it. If you find yourself
 writing conversion logic inside a tool file, stop — that belongs in an engine
-adapter, and the tool file should only describe *what* to do.
+adapter, and the tool file should only describe _what_ to do.
 
 ## Steps
 

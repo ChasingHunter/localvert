@@ -50,8 +50,8 @@ pure and unit-tested:
 
 The picker is a view over the registry, so an impossible pair can't be offered.
 
-**Targets.** A target is either a *format*, such as "Word (.docx)", or an
-*action*, such as "Compress" or "Rotate". Actions appear in the same To list
+**Targets.** A target is either a _format_, such as "Word (.docx)", or an
+_action_, such as "Compress" or "Rotate". Actions appear in the same To list
 under their own "Actions" group, so there's no second mental model for "not
 really a conversion".
 
