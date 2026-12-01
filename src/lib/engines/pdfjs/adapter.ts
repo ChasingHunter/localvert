@@ -662,7 +662,9 @@ async function runExtractText(
  * PDF base font name, e.g. "ArialMT,Bold" or a subsetted
  * "ABCDEF+Helvetica-Oblique" — set from the font dictionary's own
  * `/BaseFont`, confirmed by reading `Font`'s constructor in the published
- * `pdf.worker.mjs`) and `.bold`/`.italic` (booleans pdf.js itself derives
+ * `pdf.worker.mjs`; since pdfjs-dist 6.5 it only reaches the main thread
+ * as one of the "extra" properties, so `runExtractLayout` opens the document
+ * with `fontExtraProperties: true`) and `.bold`/`.italic` (booleans pdf.js itself derives
  * with the exact same keyword regex this file's own `detectBold`/
  * `detectItalic` use, but — confirmed by reading `fallbackToSystemFont` in
  * the same file — only computed for a font with **no embedded font
@@ -793,6 +795,9 @@ async function runExtractLayout(
     data: bytes,
     disableFontFace: true,
     useSystemFonts: false,
+    // Without it pdf.js 6.5+ drops the font's `.name`, which resolveFontStyle
+    // needs to spot bold/italic in embedded fonts.
+    fontExtraProperties: true,
     // See runRender's useWorkerFetch: true above for why.
     useWorkerFetch: true,
     cMapUrl: `${baseUrl}cmaps/`,
